@@ -9,7 +9,15 @@
 # A Dockerfile is a recipe for a whole computer: which Linux, which Node, which
 # files, which command. That is why "works on my machine" stops being a problem.
 
-FROM node:22-slim
+# ⭐ TWO STAGES (security pass, Dec 2026). The first stage has everything
+# needed to BUILD the site (Vite, TypeScript, test tools). The second stage is
+# what actually runs, and gets only what RUNNING needs: production packages,
+# the API and engine source, and the finished site. Build tools never reach
+# Lambda, so a hole in one of them cannot be used against the live server,
+# and the image is smaller, which also helps the slow first start (D-188).
+
+# ---------------------------------------------------------------- build stage
+FROM node:22-slim AS build
 WORKDIR /app
 
 # ⭐ Copy the manifests BEFORE the source code. Docker caches each step and
@@ -33,6 +41,27 @@ ARG VITE_SUPABASE_URL
 ARG VITE_SUPABASE_PUBLISHABLE_KEY
 RUN npm run build --workspace @byg/web
 
+# -------------------------------------------------------------- runtime stage
+FROM node:22-slim
+WORKDIR /app
+ENV NODE_ENV=production
+
+# Production packages of the API only (and the engine it uses). No Vite, no
+# vitest, no TypeScript compiler. tsx stays: it is how the server starts.
+COPY package.json package-lock.json ./
+COPY packages/engine/package.json packages/engine/
+COPY apps/api/package.json apps/api/
+COPY apps/web/package.json apps/web/
+RUN npm ci --omit=dev --workspace @byg/api --no-audit --no-fund \
+  && npm cache clean --force
+
+COPY tsconfig.base.json ./
+COPY packages/engine/tsconfig.json packages/engine/
+COPY packages/engine/src packages/engine/src
+COPY apps/api/tsconfig.json apps/api/
+COPY apps/api/src apps/api/src
+COPY --from=build /app/apps/web/dist apps/web/dist
+
 ENV HOST=0.0.0.0
 ENV PORT=3001
 EXPOSE 3001
@@ -48,5 +77,11 @@ ENV AWS_LWA_READINESS_CHECK_PATH=/health
 # ⚠️ On Lambda every folder is read-only except /tmp, and npm writes a cache
 # and logs when it starts. Pointing them at /tmp keeps the start from failing.
 ENV npm_config_cache=/tmp/.npm
+
+# ⭐ Not root. If someone ever found a way to run commands through the server,
+# they would be the plain `node` user (built into the Node image) and could not
+# change the app's files, which root owns and `node` can only read. Lambda
+# picks its own unprivileged user anyway; this covers Render and a laptop.
+USER node
 
 CMD ["npm", "run", "start", "--workspace", "@byg/api"]

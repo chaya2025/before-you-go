@@ -6,6 +6,7 @@ import { explain, modelIsConfigured, type Lang } from './explain';
 import { readDocument, DOC_KINDS, MEDIA_TYPES, type DocKind } from './read-document';
 import { createUploadLink, deleteDocument, fetchDocument, isOurKey, maxBytesFor } from './storage';
 import { supabaseQuota, bearer, type QuotaFn } from './quota';
+import { registerSecurityHeaders } from './security-headers';
 
 /**
  * ============================================================================
@@ -63,6 +64,8 @@ export async function buildApp(
   });
 
   await app.register(cors, { origin: ALLOWED_ORIGINS });
+  // CSP, frame protection, HSTS: on every answer, the website's files included.
+  registerSecurityHeaders(app);
 
   app.get('/health', async () => ({ ok: true }));
 
