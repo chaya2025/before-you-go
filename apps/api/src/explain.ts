@@ -38,8 +38,13 @@ export type Explanation = {
    * language model and which were quoted from a procedure.
    */
   source: 'model' | 'deterministic';
-  /** Populated when the model was meant to run and could not. Never shown raw. */
-  reason?: 'no_key' | 'call_failed' | 'empty_response';
+  /**
+   * Populated when the model was meant to run and could not. Never shown raw.
+   *   no_login    → not logged in; the model is for logged-in users only
+   *   limit       → today's summaries are used up
+   *   unavailable → the daily counter could not be reached, so no paid call
+   */
+  reason?: 'no_key' | 'call_failed' | 'empty_response' | 'no_login' | 'limit' | 'unavailable';
 };
 
 const pick = (t: { he: string; en: string }, lang: Lang) => t[lang];

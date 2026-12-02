@@ -109,17 +109,22 @@ export async function fetchReadiness(
 export type Explanation = {
   text: string;
   source: 'model' | 'deterministic';
-  reason?: 'no_key' | 'call_failed' | 'empty_response';
+  reason?: 'no_key' | 'call_failed' | 'empty_response' | 'no_login' | 'limit' | 'unavailable';
 };
 
+/**
+ * ⚠️ The model runs only with his login token (10 a day). Without one the
+ * server still answers, with the deterministic text and `reason: 'no_login'`.
+ */
 export async function fetchExplanation(
   profile: Record<string, unknown>,
   lang: 'he' | 'en',
   today?: string,
+  token?: string,
 ): Promise<Explanation> {
   const res = await fetch(`${BASE}/api/v1/explain`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
     body: JSON.stringify({ ...profile, lang, ...(today ? { today } : {}) }),
   });
   if (!res.ok) throw new Error(`the server returned ${res.status}`);
