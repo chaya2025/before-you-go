@@ -52,8 +52,9 @@ apps/web/dist/
 *.kdbx
 *.kdbx.lock
 
-# Claude config stays local (backed up in personal-os)
-CLAUDE.md
-.claude/
+# Claude config: personal parts stay local (backed up in personal-os). CLAUDE.md (cloud-agent rules) and .claude/agents/ are public on purpose.
+CLAUDE.local.md
+.claude/*
+!.claude/agents/
 
 promo/
