@@ -2,10 +2,11 @@ import Fastify, { type FastifyInstance } from 'fastify';
 import cors from '@fastify/cors';
 import type Anthropic from '@anthropic-ai/sdk';
 import { Profile, evaluate, ALL_VISA_PROFILES, ALL_PROCESSES, LicenseClass } from '@byg/engine';
-import { explain, modelIsConfigured, type Lang } from './explain';
+import { explain, distill, deterministicSummary, modelIsConfigured, type Lang, type Explanation } from './explain';
+import { createExplainCache, cacheKey, type ExplainCache } from './explain-cache';
 import { readDocument, DOC_KINDS, MEDIA_TYPES, type DocKind } from './read-document';
 import { createUploadLink, deleteDocument, fetchDocument, isOurKey, maxBytesFor } from './storage';
-import { supabaseQuota, bearer, type QuotaFn } from './quota';
+import { supabaseQuota, supabaseExplainQuota, bearer, type QuotaFn } from './quota';
 
 /**
  * ============================================================================
@@ -46,9 +47,23 @@ export const ALLOWED_ORIGINS = [
 ];
 
 export async function buildApp(
-  opts: { logger?: boolean; quota?: QuotaFn; /** Tests only: a stand-in for Claude. */ readClient?: Anthropic | null } = {},
+  opts: {
+    logger?: boolean;
+    quota?: QuotaFn;
+    /** The daily /explain counter. Tests pass a stand-in. */
+    explainQuota?: QuotaFn;
+    explainCache?: ExplainCache;
+    /** Tests only: a stand-in for Claude. */
+    readClient?: Anthropic | null;
+    /** Tests only: a stand-in for Claude on /explain. */
+    explainClient?: Anthropic | null;
+  } = {},
 ): Promise<FastifyInstance> {
   const quota = opts.quota ?? supabaseQuota;
+  const explainQuota = opts.explainQuota ?? supabaseExplainQuota;
+  const summaries = opts.explainCache ?? createExplainCache();
+  const explainModelOn = () =>
+    opts.explainClient === undefined ? modelIsConfigured() : opts.explainClient !== null;
   const app = Fastify({
     logger: opts.logger === false
       ? false
@@ -159,6 +174,11 @@ export async function buildApp(
    * network — all of them come back 200 with the deterministic text and
    * `source: "deterministic"`, because the product has to work with the model
    * switched off.
+   *
+   * ⭐ LOGIN + A DAILY LIMIT, like /read-document and the chat. It calls Claude
+   * Opus, so an open endpoint was an open tab on the Anthropic bill. Logged
+   * out, over the limit, or counter down → the deterministic text, free.
+   * Repeats of the same answer come from a cache and are not counted.
    */
   app.post('/api/v1/explain', async (request, reply) => {
     const body = request.body as Record<string, unknown> | null;
@@ -185,7 +205,36 @@ export async function buildApp(
         : new Date().toISOString().slice(0, 10);
 
     const result = evaluate(parsed.data, asOf);
-    return explain(result, lang === 'en' ? 'en' : ('he' as Lang));
+    const language: Lang = lang === 'en' ? 'en' : 'he';
+    const rules = (reason: Explanation['reason']): Explanation => ({
+      text: deterministicSummary(result, language),
+      source: 'deterministic',
+      reason,
+    });
+
+    // No model here: the free answer, and nothing to count.
+    if (!explainModelOn()) return rules('no_key');
+
+    // ⭐ Same finished answer, same words: served from memory, not counted.
+    const key = cacheKey(language, distill(result, language));
+    const cached = summaries.get(key);
+    if (cached) return cached;
+
+    /**
+     * ⭐ THE COST LOCK. The model is for logged-in users, 10 a
+     * day, counted BEFORE the call so a burst of parallel requests cannot all
+     * slip under the limit. Everyone else still gets a real answer: the
+     * deterministic one, free, with a 200 (fails soft, like every other
+     * model failure here). A counter we cannot reach means no paid call.
+     */
+    const use = await explainQuota(bearer(request.headers.authorization), true);
+    if (use.status === 'no_login') return rules('no_login');
+    if (use.status === 'unavailable') return rules('unavailable');
+    if (!use.allowed) return rules('limit');
+
+    const answer = await explain(result, language, opts.explainClient === undefined ? {} : { client: opts.explainClient });
+    if (answer.source === 'model') summaries.set(key, answer);
+    return answer;
   });
 
   /**

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { fetchExplanation, type Explanation } from '../api';
+import { getAccessToken } from '../account';
 import { UI, pick, type Lang } from '../i18n';
 
 /**
@@ -47,7 +48,7 @@ export function PlainWords({
     setBusy(true);
     setFailed(false);
     try {
-      setState(await fetchExplanation(profile, lang));
+      setState(await fetchExplanation(profile, lang, undefined, await getAccessToken()));
     } catch {
       // ⚠️ Only a transport failure reaches here — a model failure comes back
       // as a normal 200 carrying the deterministic text.
