@@ -22,11 +22,12 @@ If you are a cloud agent, this file is your whole contract.
 - Delete, skip or weaken a test to make something pass.
 - Add a dependency, upgrade a major version, or switch a library without listing it as a question first.
 - Reword the product's promises into certainty. The system must be able to say "not sure" (Hard Rule 2).
-- Write to `byg-brain`. It is a read-only copy.
+- Write to `byg-brain`, except `backlog.md` and `night/` (Atlas and Spark only). Everything else there is a read-only copy.
 - **This repo is PUBLIC, so PRs, branches and commit messages are public.** Never paste text from `byg-brain` into them. Refer to decisions by D-number and summarise in your own words. Nothing about Chaya personally.
 - Put real personal data (names, passport/ID numbers, phone, email) anywhere, including tests. Use the fake generators in `tools/`.
 
 ### Always
+- **Only change what's needed and clearly better** (her rule, 2026-12-02). Every change answers: what gets better for the user or the product, and why now? No churn, no style-only rewrites, no "while I'm here". A few good PRs beat many. Max 5 open agent PRs at once.
 - **One task = one branch = one PR.** Branch name: `agent/<role>/<short-task>`. Base: `main`. Small: aim under ~300 changed lines. Split anything bigger.
 - Run everything `.github/workflows/test.yml` runs (type check + tests, Node and Python) before opening the PR. Red = don't open it; say what failed.
 - Every new test is shown to fail when the rule it guards is broken (break it on purpose, see it red, put it back).
@@ -43,7 +44,7 @@ If you are a cloud agent, this file is your whole contract.
 - Stuck after 3 tries, or the task is unclear: stop, open a draft PR or write a report with what you found. Partial and honest beats finished and wrong.
 
 ### Roles
-`.claude/agents/`: **shield** (security), **mender** (bugs + open fixes), **prover** (tests), **polish** (clarity, Hebrew/RTL, mobile, accessibility), **maker** (new features, only from `roadmap.md`, only when Chaya assigns one).
+`.claude/agents/`: **atlas** (night lead: assigns jobs, writes the morning report), **frame** (design), **spark** (improvement ideas into the backlog, no code), **shield** (security), **mender** (bugs + maintenance), **prover** (tests), **maker** (new features, only items Chaya approved). Teammates talk through Atlas and the notes in `byg-brain`. The only places agents may write in `byg-brain` are `backlog.md` and `night/`.
 
 ## Hard Rules For This Project
 
