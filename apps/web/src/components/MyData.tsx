@@ -23,6 +23,17 @@ import { dmy, ym } from './Stale';
  */
 
 type Status = Pick<StatusOption, 'value' | 'label'>;
+
+/**
+ * ⚠️ Scroll to a section on this page WITHOUT changing the address. A plain
+ * `href="#set-del"` changes the part after #, the browser fires popstate, and
+ * App's back-button handler reads that as "back": he lands on the home page
+ * and the delete never starts. The founder hit it live, 2026-12-13.
+ */
+export const jumpTo = (id: string) => (e: { preventDefault: () => void }) => {
+  e.preventDefault();
+  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+};
 type Row = { label: string; value: string };
 
 /** Answer keys in the order the questions ask them. Anything else goes after. */
@@ -115,7 +126,7 @@ export function MyDataView({
         <div>
           <dt>{t('my_email')}</dt>
           <dd className="ltr">{account.email}</dd>
-          {!account.google && <a className="my-fix" data-fix="email" href="#set-acct">{t('my_fix_email')}</a>}
+          {!account.google && <a className="my-fix" data-fix="email" href="#set-acct" onClick={jumpTo('set-acct')}>{t('my_fix_email')}</a>}
         </div>
         <div>
           <dt>{t('my_method')}</dt>
@@ -176,7 +187,7 @@ export function MyDataView({
       )}
 
       <p>
-        <a className="my-fix my-delete" data-fix="delete" href="#set-del">{t('my_delete')}</a>
+        <a className="my-fix my-delete" data-fix="delete" href="#set-del" onClick={jumpTo('set-del')}>{t('my_delete')}</a>
       </p>
       <p className="small">
         <a href="/privacy">{t('my_privacy')}</a>

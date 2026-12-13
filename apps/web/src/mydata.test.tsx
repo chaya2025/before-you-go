@@ -124,6 +124,22 @@ describe('fix and delete links point to the right places', () => {
   it('"delete my account" goes to the delete section', () => {
     expect(fix(tree(), 'delete')[0]?.props.href).toBe('#set-del');
   });
+  // Bug 2026-12-13: the plain #link fired popstate and App sent him home.
+  it.each([
+    ['delete', 'set-del', undefined],
+    ['email', 'set-acct', emailUser],
+  ] as const)('"%s" scrolls there without changing the address', (name, id, account) => {
+    const scrollIntoView = vi.fn();
+    const getElementById = vi.fn(() => ({ scrollIntoView }));
+    vi.stubGlobal('document', { getElementById });
+    const preventDefault = vi.fn();
+    const [a] = fix(tree(account ? { account } : {}), name);
+    (a!.props.onClick as (e: unknown) => void)({ preventDefault });
+    vi.unstubAllGlobals();
+    expect(preventDefault).toHaveBeenCalledOnce();
+    expect(getElementById).toHaveBeenCalledWith(id);
+    expect(scrollIntoView).toHaveBeenCalledOnce();
+  });
 });
 
 describe('answerRows', () => {
