@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-11-23",
-  "engine_commit": "d352377",
+  "generated_at": "2026-12-17",
+  "engine_commit": "a579783",
   "items": [
     {
       "id": "step:fix.renew_visa",
@@ -1093,8 +1093,8 @@
         "en": "Entries and exits report from the Population Authority"
       },
       "text": {
-        "he": "מה עושים: בקש מרשות האוכלוסין אישור על הכניסות והיציאות שלך מישראל ב-5 השנים האחרונות.\nWhere: population_authority, רשות האוכלוסין; appointment: unknown; track: conversion\nהערות\n- ⚠️ לא ברור שרשות האוכלוסין מנפיקה את האישור למי שאינו אזרח או תושב. בדוק איתם לפני שאתה מגיע למשרד הרישוי. [only when nohal_category is toshav_medinat_chutz]",
-        "en": "Action: Ask the Population Authority for a report of your entries to and exits from Israel over the last 5 years.\nWhere: population_authority, רשות האוכלוסין; appointment: unknown; track: conversion\nNotes\n- ⚠️ It is not clear the Population Authority issues this report to someone who is not a citizen or resident. Check with them before your licensing office visit. [only when nohal_category is toshav_medinat_chutz]"
+        "he": "מה עושים: בקש מרשות האוכלוסין אישור על הכניסות והיציאות שלך מישראל ב-5 השנים האחרונות.\nWhere: population_authority, רשות האוכלוסין; appointment: unknown; track: conversion\nהערות\n- ⚠️ לפי אתר רשות האוכלוסין, רק אזרח או תושב ישראל יכול לבקש את האישור עבור עצמו. עורך דין עם ייפוי כוח יכול לבקש אותו עבורך. בדוק איתם לפני שאתה מגיע למשרד הרישוי. [only when nohal_category is toshav_medinat_chutz]",
+        "en": "Action: Ask the Population Authority for a report of your entries to and exits from Israel over the last 5 years.\nWhere: population_authority, רשות האוכלוסין; appointment: unknown; track: conversion\nNotes\n- ⚠️ The Population Authority's page lets only Israeli citizens and residents request this report for themselves. A lawyer with a power of attorney can request it for you. Check with them before your licensing office visit. [only when nohal_category is toshav_medinat_chutz]"
       },
       "applies_when_text": "nohal_category is one of [toshav_israel, toshav_medinat_chutz]",
       "sources": [
@@ -1115,8 +1115,24 @@
           "certainty": "verified"
         },
         {
+          "citation": "רשות האוכלוסין · בירור כניסות ויציאות מהארץ · סעיף \"מי יכול להגיש בקשה\"",
+          "claim": "בקשה מקוונת עבור עצמך פתוחה לאזרחים ותושבים ישראלים השוהים בארץ; בלשכה, עורך דין יכול לבקש עבור לקוח עם ייפוי כוח",
+          "quote": "עורכי דין המבקשים לקבל את המידע עבור לקוחותיהם באמצעות ייפוי כוח.",
+          "url": "https://www.gov.il/he/service/inquiry_of_exit_and_entery_from_israel",
+          "last_verified_at": "2026-12-17",
+          "certainty": "verified"
+        },
+        {
+          "citation": "רשות האוכלוסין · בירור כניסות ויציאות מהארץ · סעיף \"השירות ניתן ללא עלות\"",
+          "claim": "בקשה אחת ביום ללא עלות; מהבקשה השנייה אגרה של 20 ש\"ח",
+          "quote": "עבור בקשה שנייה והלאה תיגבה אגרה בסך 20 ₪.",
+          "url": "https://www.gov.il/he/service/inquiry_of_exit_and_entery_from_israel",
+          "last_verified_at": "2026-12-17",
+          "certainty": "verified"
+        },
+        {
           "citation": null,
-          "claim": "איך תושב חוץ מקבל את האישור, האם הוא זכאי לבקש אותו, והאם יש אגרה",
+          "claim": "האם הלשכה מנפיקה את האישור לתושב חוץ שמגיע בעצמו, בלי עורך דין",
           "quote": null,
           "url": null,
           "last_verified_at": "2026-08-21",
@@ -3008,7 +3024,7 @@
           "claim": null,
           "quote": null,
           "url": null,
-          "last_verified_at": "2026-11-23",
+          "last_verified_at": "2026-12-17",
           "certainty": null
         }
       ],
@@ -3034,7 +3050,7 @@
           "claim": null,
           "quote": null,
           "url": null,
-          "last_verified_at": "2026-11-23",
+          "last_verified_at": "2026-12-17",
           "certainty": null
         }
       ],
@@ -3060,7 +3076,7 @@
           "claim": null,
           "quote": null,
           "url": null,
-          "last_verified_at": "2026-11-23",
+          "last_verified_at": "2026-12-17",
           "certainty": null
         }
       ],
@@ -3086,7 +3102,7 @@
           "claim": null,
           "quote": null,
           "url": null,
-          "last_verified_at": "2026-11-23",
+          "last_verified_at": "2026-12-17",
           "certainty": null
         }
       ],

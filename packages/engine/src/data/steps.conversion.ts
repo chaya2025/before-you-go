@@ -32,6 +32,10 @@ const ENTRY_EXIT_CATEGORIES: Condition = {
   op: 'in',
   value: ['toshav_israel', 'toshav_medinat_chutz'],
 };
+/** 🟢 Population Authority service page for the entries/exits report. Read 17.12.2026 (D-212). */
+const ENTRY_EXIT_URL = 'https://www.gov.il/he/service/inquiry_of_exit_and_entery_from_israel';
+const ENTRY_EXIT_VERIFIED = '2026-12-17';
+
 const LICENCE_NOT_ENGLISH: Condition = { field: 'foreign_license_language', op: 'ne', value: 'en' };
 const UNDER_FIVE_YEARS: Condition = { field: 'foreign_license_years', op: 'lt', value: 5 };
 
@@ -241,11 +245,13 @@ export const CONVERSION_STEPS: StepInput[] = [
    * ⭐ BACK 4.11.2026 (D-209). Deleted 23.9 as "not in פרק התהליך". The
    * service page's document list for תושבי חוץ names it.
    *
-   * ⚠️ CONFLICT, kept visible rather than resolved by guessing: our earlier
-   * research says the Population Authority issues this report to citizens and
-   * residents, so a תושב מדינת חוץ may not be able to get it at all. The
-   * founder's D-092 decides the direction: a needless requirement costs a
-   * question, a missed one costs a trip. So it is on the road, with a check.
+   * ⚠️ CONFLICT, kept visible rather than resolved by guessing: the Population
+   * Authority's own page (read 17.12.2026, D-212) lets only citizens and
+   * residents request the report for themselves; a lawyer with a power of
+   * attorney can request it for a client. Whether a לשכה serves a תושב מדינת
+   * חוץ who walks in alone is still unchecked. The founder's D-092 decides the
+   * direction: a needless requirement costs a question, a missed one costs a
+   * trip. So it is on the road, with a check.
    */
   {
     id: 'cv.entry_exit_form',
@@ -264,8 +270,8 @@ export const CONVERSION_STEPS: StepInput[] = [
     authority: "רשות האוכלוסין",
     notes: [
       {
-        he: "⚠️ לא ברור שרשות האוכלוסין מנפיקה את האישור למי שאינו אזרח או תושב. בדוק איתם לפני שאתה מגיע למשרד הרישוי.",
-        en: "⚠️ It is not clear the Population Authority issues this report to someone who is not a citizen or resident. Check with them before your licensing office visit.",
+        he: "⚠️ לפי אתר רשות האוכלוסין, רק אזרח או תושב ישראל יכול לבקש את האישור עבור עצמו. עורך דין עם ייפוי כוח יכול לבקש אותו עבורך. בדוק איתם לפני שאתה מגיע למשרד הרישוי.",
+        en: "⚠️ The Population Authority's page lets only Israeli citizens and residents request this report for themselves. A lawyer with a power of attorney can request it for you. Check with them before your licensing office visit.",
         when: { field: 'nohal_category', op: 'eq', value: 'toshav_medinat_chutz' },
       },
     ],
@@ -280,7 +286,21 @@ export const CONVERSION_STEPS: StepInput[] = [
         "לתושב ישראל ששב הטופס מופיע גם בנוהל",
         "טופס כניסות ויציאות ממשרד הפנים.",
       ),
-      notChecked("איך תושב חוץ מקבל את האישור, האם הוא זכאי לבקש אותו, והאם יש אגרה"),
+      official(
+        "רשות האוכלוסין · בירור כניסות ויציאות מהארץ · סעיף \"מי יכול להגיש בקשה\"",
+        "בקשה מקוונת עבור עצמך פתוחה לאזרחים ותושבים ישראלים השוהים בארץ; בלשכה, עורך דין יכול לבקש עבור לקוח עם ייפוי כוח",
+        "עורכי דין המבקשים לקבל את המידע עבור לקוחותיהם באמצעות ייפוי כוח.",
+        ENTRY_EXIT_URL,
+        ENTRY_EXIT_VERIFIED,
+      ),
+      official(
+        "רשות האוכלוסין · בירור כניסות ויציאות מהארץ · סעיף \"השירות ניתן ללא עלות\"",
+        "בקשה אחת ביום ללא עלות; מהבקשה השנייה אגרה של 20 ש\"ח",
+        "עבור בקשה שנייה והלאה תיגבה אגרה בסך 20 ₪.",
+        ENTRY_EXIT_URL,
+        ENTRY_EXIT_VERIFIED,
+      ),
+      notChecked("האם הלשכה מנפיקה את האישור לתושב חוץ שמגיע בעצמו, בלי עורך דין"),
     ],
   },
 
