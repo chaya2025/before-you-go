@@ -3,7 +3,7 @@
  * THE QUIET LIMIT — 6 document reads per user (M3 D-5, D-8)
  * ============================================================================
  *
- * ⭐ The counter lives in Supabase (`document_read`, migration 20261014180000).
+ * ⭐ The counter lives in Supabase (`document_read`, migration 20261014153454).
  * This server holds no database key at all: it passes HIS login token along,
  * and Supabase works out who he is from it. An invalid or missing token is
  * refused by Supabase itself.

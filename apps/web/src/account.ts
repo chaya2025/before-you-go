@@ -405,7 +405,7 @@ export function takePending(): { answers: Record<string, unknown>; done: string[
 // SEC M3: "my data". Still the only file that talks to Supabase.
 // ═══════════════════════════════════════════════════════════════════════════
 
-/** The quiet limit in `document_read` (migration 20261014180000). */
+/** The quiet limit in `document_read` (migration 20261014153454). */
 export const READ_LIMIT = 6;
 
 /**
