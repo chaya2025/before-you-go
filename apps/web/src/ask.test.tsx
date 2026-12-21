@@ -359,12 +359,14 @@ describe('where the chat may appear', () => {
 import { Privacy } from './components/Privacy';
 
 describe('the privacy page tells about the chat', () => {
-  it.each(['he', 'en'] as const)('%s: Voyage, Anthropic, 20 a day, nothing saved, no em-dash', (lang) => {
+  it.each(['he', 'en'] as const)('%s: Voyage, Anthropic, n8n, Gmail, 20 a day, nothing saved, no em-dash', (lang) => {
     const html = renderToStaticMarkup(<Privacy lang={lang} onBack={noop} />);
     expect(html).toContain('Voyage AI');
     expect(html).toContain('Anthropic');
+    expect(html).toContain('n8n');
+    expect(html).toContain('Gmail');
     expect(html).toContain('20');
-    expect(html).toContain(lang === 'he' ? '23.11.2026' : '23 November 2026');
+    expect(html).toContain(lang === 'he' ? '21.12.2026' : '21 December 2026');
     expect(html).not.toContain('—');
   });
 });

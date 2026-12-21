@@ -22,7 +22,7 @@ type Section = { h: string; p?: string; li?: string[]; note?: string };
 const PAGE: Record<Lang, { title: string; updated: string; back: string; sections: Section[]; contact: string }> = {
   he: {
     title: 'פרטיות',
-    updated: 'עודכן לאחרונה: 23.11.2026',
+    updated: 'עודכן לאחרונה: 21.12.2026',
     back: 'חזרה',
     sections: [
       {
@@ -65,9 +65,10 @@ const PAGE: Record<Lang, { title: string; updated: string; back: string; section
           'המידע שלך שמור אצל ספק ענן מאובטח באיחוד האירופי. רק לך יש גישה לתיק שלך.',
           'שרתי האתר לא שומרים את התשובות שלך ולא רושמים אותן.',
           'לקריאת מסמכים, לכתיבת הסברים ולתשובות בצ׳אט, הפרטים הנדרשים נשלחים ל-Claude של חברת Anthropic בארה״ב. Anthropic לא משתמשת בהם לאימון המודלים שלה.',
+          'כשכתובת האימייל שלך מאושרת, היא נשלחת ל-n8n, שירות אוטומציה, כדי לשלוח לך מייל ברוכים הבאים אחד דרך Gmail של Google. רק כתובת האימייל נשלחת.',
           'אנחנו לא מוכרים מידע, לא מציגים פרסומות ולא משתמשים בכלי מעקב.',
         ],
-        note: 'Storage: Supabase (EU, Frankfurt). Hosting and uploads: AWS (EU, Frankfurt). Document reading, explanations and chat answers: Claude, Anthropic (USA). Chat search: Voyage AI (USA).',
+        note: 'Storage: Supabase (EU, Frankfurt). Hosting and uploads: AWS (EU, Frankfurt). Document reading, explanations and chat answers: Claude, Anthropic (USA). Chat search: Voyage AI (USA). Welcome email: n8n, Gmail (Google).',
       },
       {
         h: 'מחיקה',
@@ -78,7 +79,7 @@ const PAGE: Record<Lang, { title: string; updated: string; back: string; section
   },
   en: {
     title: 'Privacy',
-    updated: 'Last updated: 23 November 2026',
+    updated: 'Last updated: 21 December 2026',
     back: 'Back',
     sections: [
       {
@@ -121,9 +122,10 @@ const PAGE: Record<Lang, { title: string; updated: string; back: string; section
           'Your data is stored with a secure cloud provider in the EU. Only you can access your case.',
           'The site’s servers do not keep or log your answers.',
           'To read documents, write explanations and answer chat questions, the details needed are sent to Claude (Anthropic, USA). Anthropic does not use them to train its models.',
+          'When your email address is confirmed, it is sent to n8n, an automation service, to send you one welcome email through Google’s Gmail. Only the email address is sent.',
           'We do not sell data, show ads, or use tracking tools.',
         ],
-        note: 'Storage: Supabase (EU, Frankfurt). Hosting and uploads: AWS (EU, Frankfurt). Document reading, explanations and chat answers: Claude, Anthropic (USA). Chat search: Voyage AI (USA).',
+        note: 'Storage: Supabase (EU, Frankfurt). Hosting and uploads: AWS (EU, Frankfurt). Document reading, explanations and chat answers: Claude, Anthropic (USA). Chat search: Voyage AI (USA). Welcome email: n8n, Gmail (Google).',
       },
       {
         h: 'Deleting',
