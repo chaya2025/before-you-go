@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { timingSafeEqual } from 'node:crypto';
 import type { FastifyInstance } from 'fastify';
-import nodemailer from 'nodemailer';
+import nodemailer, { type Transporter } from 'nodemailer';
 
 /**
  * ============================================================================
@@ -44,11 +44,12 @@ export type WelcomeOptions = { send?: MailFn; env?: Env; waitMs?: number };
 
 /** The real sender: Gmail over SMTP with an app password. Built lazily, only when needed. */
 function gmailSender(env: Env): MailFn {
-  let transport: nodemailer.Transporter | undefined;
+  let transport: Transporter | undefined;
   return async ({ to, subject, html, fromName }) => {
     transport ??= nodemailer.createTransport({
       service: 'gmail',
-      auth: { user: env.GMAIL_USER, pass: env.GMAIL_APP_PASSWORD },
+      // Google shows app passwords in groups of 4 with spaces; a pasted copy must still work.
+      auth: { user: env.GMAIL_USER, pass: env.GMAIL_APP_PASSWORD?.replace(/\s/g, '') },
     });
     await transport.sendMail({ from: { name: fromName, address: env.GMAIL_USER ?? '' }, to, subject, html });
   };

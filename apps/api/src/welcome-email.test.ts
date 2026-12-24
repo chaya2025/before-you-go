@@ -109,11 +109,12 @@ describe('the email', () => {
     expect(res.statusCode).toBe(200);
     expect(res.json()).toEqual({ sent: true });
     expect(sent).toHaveLength(1);
-    expect(sent[0].to).toBe(USER);
-    expect(sent[0].subject).toBe('ברוכים הבאים ל-BeforeYouGo · Welcome to BeforeYouGo');
-    expect(sent[0].subject).toBe(WELCOME_SUBJECT);
-    expect(sent[0].html).toBe(TEMPLATE);
-    expect(sent[0].fromName).toBe('BeforeYouGo');
+    const mail = sent[0]!;
+    expect(mail.to).toBe(USER);
+    expect(mail.subject).toBe('ברוכים הבאים ל-BeforeYouGo · Welcome to BeforeYouGo');
+    expect(mail.subject).toBe(WELCOME_SUBJECT);
+    expect(mail.html).toBe(TEMPLATE);
+    expect(mail.fromName).toBe('BeforeYouGo');
   });
 
   it('5. fails twice, then works: sent on try 3, no alert', async () => {
@@ -128,7 +129,7 @@ describe('the email', () => {
     const res = await hook(body(USER));
     expect(res.statusCode).toBe(502);
     expect(sent).toHaveLength(1);
-    const alert = sent[0];
+    const alert = sent[0]!;
     expect(alert.to).toBe('byg.sender@example.test');
     expect(alert.subject).toBe('BYG Welcome email failed');
     expect(alert.html).toContain('EENVELOPE');
