@@ -6,6 +6,7 @@ import { explain, modelIsConfigured, type Lang } from './explain';
 import { readDocument, DOC_KINDS, MEDIA_TYPES, type DocKind } from './read-document';
 import { createUploadLink, deleteDocument, fetchDocument, isOurKey, maxBytesFor } from './storage';
 import { supabaseQuota, bearer, type QuotaFn } from './quota';
+import { registerWelcomeEmail, type WelcomeOptions } from './welcome-email';
 
 /**
  * ============================================================================
@@ -46,7 +47,13 @@ export const ALLOWED_ORIGINS = [
 ];
 
 export async function buildApp(
-  opts: { logger?: boolean; quota?: QuotaFn; /** Tests only: a stand-in for Claude. */ readClient?: Anthropic | null } = {},
+  opts: {
+    logger?: boolean;
+    quota?: QuotaFn;
+    /** Tests only: a stand-in for Claude. */ readClient?: Anthropic | null;
+    /** Tests only: catch log lines to check what gets logged. */ logStream?: NodeJS.WritableStream;
+    /** Tests only: a stand-in mailer and env for the welcome email. */ welcome?: WelcomeOptions;
+  } = {},
 ): Promise<FastifyInstance> {
   const quota = opts.quota ?? supabaseQuota;
   const app = Fastify({
@@ -59,12 +66,16 @@ export async function buildApp(
             req: (req) => ({ method: req.method, url: req.url }),
             res: (res) => ({ statusCode: res.statusCode }),
           },
+          ...(opts.logStream ? { stream: opts.logStream } : {}),
         },
   });
 
   await app.register(cors, { origin: ALLOWED_ORIGINS });
 
   app.get('/health', async () => ({ ok: true }));
+
+  // Welcome email on confirmed signup (D-242). Called by the database, not the site.
+  registerWelcomeEmail(app, opts.welcome);
 
   /**
    * Everything the intake form needs in order to ask ש1 and ש4.
